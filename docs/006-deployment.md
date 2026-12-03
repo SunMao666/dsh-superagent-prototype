@@ -97,6 +97,30 @@ Copy [examples/profile.cordis.patch.yml](../examples/profile.cordis.patch.yml) t
 
 After the first start, edit machine limits in **Settings → Deployment** or the DeepSeek Harness Plugin Manager. Changes apply without restart. `stateDir` cannot be changed there. Invalid values or unknown configuration keys prevent startup; the log identifies the key.
 
+## Model access
+
+dsh-superagent holds no model code of its own: its Sessions use whatever routes the DeepSeek Harness profile provides, and a profile with none cannot answer a Session. Gitee AI (模力方舟, also published as MoArk) is one worked example. Its official `dsh-moark` plugin adds a settings page ([gitee.com/moark/dsh-moark](https://gitee.com/moark/dsh-moark), [github.com/oschina/dsh-moark](https://github.com/oschina/dsh-moark)), the native **Settings → Models** page adds a custom provider by hand, and a profile maintained as a file can declare the route directly. Restate the base bundle's `llm-pi-ai` row to mount the multi-provider adapter, give the route an `apiKeyEnv` reference so no token enters the file (dsh resolves it from its credential store or the process environment), and let `agent-default-model` name the default:
+
+```yaml
+- id: llm-pi-ai
+  config:
+    providers:
+      gitee-ai:
+        displayName: Gitee AI
+        apiKeyEnv: GITEE_AI_API_KEY
+        api: openai-completions
+        baseURL: https://ai.gitee.com/v1
+        models:
+          - id: deepseek-v4.1-flash
+            name: DeepSeek-V4.1-Flash
+- id: agent-default-model
+  config:
+    provider: gitee-ai
+    model: deepseek-v4.1-flash
+```
+
+`https://ai.gitee.com/v1` is Gitee's entry to 模力方舟; the same catalog is served by the platform's own mainland site `https://api.moark.com/v1` and overseas site `https://api.moark.ai/v1`, each with its own access token, and `openai-completions` matches its OpenAI-compatible endpoint. The ids to list are the ones the token may call, as its `/v1/models` listing shows. `examples/profile.cordis.patch.yml` carries the route in full. The Execution settings point the two roles at a route and model of their own, and a route change takes effect on the next request. If a model rejects the `developer` message role, add `compat: { supportsDeveloperRole: false }` beside `models` for that route.
+
 ## Start and stop
 
 ```sh
