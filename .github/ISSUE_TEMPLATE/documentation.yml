@@ -1,0 +1,29 @@
+name: Documentation | 文档反馈
+description: 如果您需要反馈文档问题，请使用此模板。 / Use this template to report a documentation problem.
+title: "[Documentation|文档反馈]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sending an issue! Please fill in the following template to help quickly solve your problem.
+        感谢反馈文档问题！请尽量完整地填写以下模板。
+  - type: input
+    attributes:
+      label: Document Link / 文档链接 (Mandatory / 必填)
+      description: 请给出有问题的文档链接，如 docs/006-deployment.md 或对应的 README 小节
+      placeholder: "https://github.com/SunMao666/dsh-superagent-prototype/blob/main/..."
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Issues Section / 问题文档片段 (Mandatory / 必填)
+      description: 请给出问题文档片段或截图
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Existing Issues / 存在的问题 (Optional / 选填)
+      description: 请描述下存在的问题，以及您期望的表述
+    validations:
+      required: false
