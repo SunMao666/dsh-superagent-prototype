@@ -31,15 +31,11 @@ function uncommented(example: string): string {
   return `${lines.slice(start + 1, end).map(line => line.replace(/^# ?/, '')).join('\n')}\n`
 }
 /** The rows a model interface patch adds, as both the example and the document must yield them. */
-const rowsOf = (rows: readonly ProfileRow[]) => {
-  const providers = (rows.find(row => row.id === 'llm-pi-ai')?.config as { providers: Record<string, ProfileProvider> }).providers
-  return {
-    moark: providers.moark,
-    google: providers.google,
-    defaultModel: rows.find(row => row.id === 'agent-default-model')?.config,
-    name: rows.find(row => row.id === 'llm-pi-ai')?.name,
-  }
-}
+const rowsOf = (rows: readonly ProfileRow[]) => ({
+  providers: (rows.find(row => row.id === 'llm-pi-ai')?.config as { providers: Record<string, ProfileProvider> }).providers,
+  defaultModel: rows.find(row => row.id === 'agent-default-model')?.config,
+  name: rows.find(row => row.id === 'llm-pi-ai')?.name,
+})
 
 it('keeps the model interface optional: the example routes no Session to a third party until a person uncomments it', async () => {
   const { rows, warnings } = await applyPatch(seeded, await parsePatch(readRepo('examples', 'profile.cordis.patch.yml')))
@@ -61,11 +57,13 @@ it('parses the example\'s commented route and keeps it exactly the route the mod
   // Both copies apply by id and name the same routes and default model, so neither can drift from the other silently.
   expect(rowsOf(example.rows)).toEqual(rowsOf(documented.rows))
   expect(rowsOf(example.rows)).toEqual({
-    moark: { displayName: 'MoArk', apiKeyEnv: 'MOARK_API_KEY', api: 'openai-completions', baseURL: 'https://api.moark.com/v1',
-      models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash' }] },
-    // Google is a catalog route, so it declares only the display name and credential; the installed catalog supplies
-    // the protocol, endpoint and model list.
-    google: { displayName: 'Google Gemini', apiKeyEnv: 'GEMINI_API_KEY' },
+    providers: {
+      moark: { displayName: 'MoArk', apiKeyEnv: 'MOARK_API_KEY', api: 'openai-completions', baseURL: 'https://api.moark.com/v1',
+        models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash' }] },
+      // Google is a catalog route, so it declares only the display name and credential; the installed catalog supplies
+      // the protocol, endpoint and model list.
+      google: { displayName: 'Google Gemini', apiKeyEnv: 'GEMINI_API_KEY' },
+    },
     defaultModel: { provider: 'moark', model: 'deepseek-v4.1-flash' },
     name: '@deepseek-ai/dsh-llm-pi-ai',
   })
