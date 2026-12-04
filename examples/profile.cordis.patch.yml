@@ -8,12 +8,13 @@
   config:
     stateDir: <absolute path, for example /home/me/.dsh/state/superagent>
 # An external model interface is optional: Sessions use whatever routes the profile provides, and a profile with none
-# cannot answer one. Uncomment the rows between the markers to add a provider such as MoArk (模力方舟), or configure
-# the same route from DeepSeek Harness's own Settings → Models page instead. Leave them commented unless you intend
-# Session content (prompts and tool output) to reach that host. docs/006-deployment.md is canonical for these values,
-# and tests/example-profile.spec.ts fails if the two copies drift apart. The `agent-default-model` row is optional:
-# without it, Sessions keep the profile's current default model until the Eval or Execution settings, or a Session,
-# selects MoArk.
+# cannot answer one. Uncommenting the rows between the markers declares both the MoArk route (模力方舟) and a Google
+# Gemini route, or configure the same routes from DeepSeek Harness's own Settings → Models page instead; delete one
+# provider's lines to declare only the other. The routes read their keys by name — MOARK_API_KEY for MoArk,
+# GEMINI_API_KEY for Google. Leave the rows commented unless you intend Session content (prompts and tool output) to
+# reach those hosts. docs/006-deployment.md is canonical for these values, and tests/example-profile.spec.ts fails if
+# the two copies drift apart. The `agent-default-model` row is optional: without it, Sessions keep the profile's
+# current default model until the Eval or Execution settings, or a Session, selects MoArk.
 # --- optional external model interface: uncomment the rows below to enable ---
 # - id: llm-pi-ai
 #   config:
@@ -28,6 +29,12 @@
 #         models:
 #           - id: deepseek-v4.1-flash
 #             name: DeepSeek-V4.1-Flash
+#       # Google Gemini: a built-in catalog route, declared by the block too, so delete these lines to declare MoArk
+#       # alone. It is unauthenticated until GEMINI_API_KEY is set. The protocol, base URL and model list come from the
+#       # installed catalog. Vertex AI is the separate `google-vertex` route, which uses Application Default Credentials.
+#       google:
+#         displayName: Google Gemini
+#         apiKeyEnv: GEMINI_API_KEY
 # - id: agent-default-model
 #   config:
 #     provider: moark

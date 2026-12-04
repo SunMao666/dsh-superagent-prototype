@@ -32,7 +32,7 @@ function uncommented(example: string): string {
 }
 /** The rows a model interface patch adds, as both the example and the document must yield them. */
 const rowsOf = (rows: readonly ProfileRow[]) => ({
-  route: (rows.find(row => row.id === 'llm-pi-ai')?.config as { providers: Record<string, ProfileProvider> }).providers.moark,
+  providers: (rows.find(row => row.id === 'llm-pi-ai')?.config as { providers: Record<string, ProfileProvider> }).providers,
   defaultModel: rows.find(row => row.id === 'agent-default-model')?.config,
   name: rows.find(row => row.id === 'llm-pi-ai')?.name,
 })
@@ -54,11 +54,16 @@ it('parses the example\'s commented route and keeps it exactly the route the mod
   expect(example.warnings).toEqual([])
   const documented = await applyPatch(seeded, await parsePatch(fenced(readRepo('docs', '006-deployment.md'), 'Model access')))
   expect(documented.warnings).toEqual([])
-  // Both copies apply by id and name the same route and default model, so neither can drift from the other silently.
+  // Both copies apply by id and name the same routes and default model, so neither can drift from the other silently.
   expect(rowsOf(example.rows)).toEqual(rowsOf(documented.rows))
   expect(rowsOf(example.rows)).toEqual({
-    route: { displayName: 'MoArk', apiKeyEnv: 'MOARK_API_KEY', api: 'openai-completions', baseURL: 'https://api.moark.com/v1',
-      models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash' }] },
+    providers: {
+      moark: { displayName: 'MoArk', apiKeyEnv: 'MOARK_API_KEY', api: 'openai-completions', baseURL: 'https://api.moark.com/v1',
+        models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash' }] },
+      // Google is a catalog route, so it declares only the display name and credential; the installed catalog supplies
+      // the protocol, endpoint and model list.
+      google: { displayName: 'Google Gemini', apiKeyEnv: 'GEMINI_API_KEY' },
+    },
     defaultModel: { provider: 'moark', model: 'deepseek-v4.1-flash' },
     name: '@deepseek-ai/dsh-llm-pi-ai',
   })
