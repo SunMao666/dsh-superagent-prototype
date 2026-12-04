@@ -7,6 +7,32 @@
 - id: dsh-superagent
   config:
     stateDir: <absolute path, for example /home/me/.dsh/state/superagent>
+# An external model interface is optional: Sessions use whatever routes the profile provides, and a profile with none
+# cannot answer one. Uncomment the rows between the markers to add a provider such as MoArk (模力方舟), or configure
+# the same route from DeepSeek Harness's own Settings → Models page instead. Leave them commented unless you intend
+# Session content (prompts and tool output) to reach that host. docs/006-deployment.md is canonical for these values,
+# and tests/example-profile.spec.ts fails if the two copies drift apart. The `agent-default-model` row is optional:
+# without it, Sessions keep the profile's current default model until the Eval or Execution settings, or a Session,
+# selects MoArk.
+# --- optional external model interface: uncomment the rows below to enable ---
+# - id: llm-pi-ai
+#   config:
+#     providers:
+#       moark:
+#         displayName: MoArk
+#         apiKeyEnv: MOARK_API_KEY
+#         api: openai-completions
+#         # Mainland China site; the overseas site is https://api.moark.ai/v1.
+#         baseURL: https://api.moark.com/v1
+#         # The model ids the token may call; the token's /v1/models listing shows them.
+#         models:
+#           - id: deepseek-v4.1-flash
+#             name: DeepSeek-V4.1-Flash
+# - id: agent-default-model
+#   config:
+#     provider: moark
+#     model: deepseek-v4.1-flash
+# --- end optional external model interface ---
 # Feishu is optional: uncomment to enable its Source, then set the bot's lark-cli on the Feishu Source.
 # - id: dsh-superagent-feishu
 #   disabled: false
