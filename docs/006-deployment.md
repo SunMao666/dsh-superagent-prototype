@@ -99,7 +99,7 @@ After the first start, edit machine limits in **Settings → Deployment** or the
 
 ## Model access
 
-dsh-superagent holds no model code of its own: its Sessions use whatever routes the DeepSeek Harness profile provides, and a profile with none cannot answer a Session. An external model interface such as MoArk (模力方舟) can be added in any of three ways, all of which land in the same profile: DeepSeek Harness's own **Settings → Models** page, MoArk's official [`dsh-moark`](https://github.com/oschina/dsh-moark) plugin, or a route declared directly in the profile patch.
+dsh-superagent holds no model code of its own: its Sessions use whatever routes the DeepSeek Harness profile provides, and a profile with none cannot answer a Session. An external model interface such as MoArk (模力方舟) or Google Gemini can be added in any of three ways, all of which land in the same profile: DeepSeek Harness's own **Settings → Models** page, MoArk's official [`dsh-moark`](https://github.com/oschina/dsh-moark) plugin, or a route declared directly in the profile patch.
 
 `llm-pi-ai` is the base bundle's multi-provider adapter, so restating its id supplies the route without repeating its package name. `apiKeyEnv` names the access token, which dsh resolves from its credential store or the process environment, so no token enters the file:
 
@@ -115,6 +115,9 @@ dsh-superagent holds no model code of its own: its Sessions use whatever routes 
         models:
           - id: deepseek-v4.1-flash
             name: DeepSeek-V4.1-Flash
+      google:
+        displayName: Google Gemini
+        apiKeyEnv: GEMINI_API_KEY
 # Optional: make the route the profile's default model.
 - id: agent-default-model
   config:
@@ -123,6 +126,8 @@ dsh-superagent holds no model code of its own: its Sessions use whatever routes 
 ```
 
 MoArk's mainland site is `https://api.moark.com/v1` and its overseas site `https://api.moark.ai/v1`; the two are separate systems whose tokens do not cross over. `openai-completions` matches its OpenAI-compatible endpoint, and the ids to list are the ones the token may call, as its `/v1/models` listing shows. A provider that rejects the `developer` role needs `compat: { supportsDeveloperRole: false }` beside `models`. The Eval and Execution settings each name a provider and model for one role, and `agent-default-model` sets the profile default; a route change takes effect on the next request, and a role model saved later applies to Sessions created after the save.
+
+`google` and `google-vertex` are catalog routes the base bundle already ships, so the `google` declaration needs only `displayName` and `apiKeyEnv`: the adapter takes the protocol, endpoint and model list from the installed catalog, and `GEMINI_API_KEY` names Gemini's API key. Vertex AI is the separate `google-vertex` route, which authenticates through Application Default Credentials or a service-account file; it is described here rather than declared in the example, whose default model stays MoArk.
 
 [`examples/profile.cordis.patch.yml`](../examples/profile.cordis.patch.yml) carries this block commented out: enabling it sends Session content, including prompts and tool output, to that host, so leave it disabled unless you intend to use the platform. A profile that never names an external route keeps every Session on the deployment's own model.
 

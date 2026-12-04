@@ -8,10 +8,11 @@
   config:
     stateDir: <absolute path, for example /home/me/.dsh/state/superagent>
 # An external model interface is optional: Sessions use whatever routes the profile provides, and a profile with none
-# cannot answer one. Uncomment the rows between the markers to add a provider such as MoArk (模力方舟), or configure
-# the same route from DeepSeek Harness's own Settings → Models page instead. Leave them commented unless you intend
-# Session content (prompts and tool output) to reach that host. docs/006-deployment.md is canonical for these values,
-# and tests/example-profile.spec.ts fails if the two copies drift apart. The `agent-default-model` row is optional:
+# cannot answer one. Uncomment the rows between the markers to add a provider such as MoArk (模力方舟) or Google
+# Gemini, or configure the same route from DeepSeek Harness's own Settings → Models page instead. Leave them commented
+# unless you intend Session content (prompts and tool output) to reach that host. docs/006-deployment.md is canonical
+# for these values, and tests/example-profile.spec.ts fails if the two copies drift apart. The `agent-default-model`
+# row is optional:
 # without it, Sessions keep the profile's current default model until the Eval or Execution settings, or a Session,
 # selects MoArk.
 # --- optional external model interface: uncomment the rows below to enable ---
@@ -28,6 +29,12 @@
 #         models:
 #           - id: deepseek-v4.1-flash
 #             name: DeepSeek-V4.1-Flash
+#       # A built-in catalog route: Gemini's API-key endpoint. The adapter takes the protocol, base URL and model
+#       # list from the installed catalog, so only the display name and credential variable are declared. Vertex AI
+#       # is the separate `google-vertex` route, which authenticates through Application Default Credentials.
+#       google:
+#         displayName: Google Gemini
+#         apiKeyEnv: GEMINI_API_KEY
 # - id: agent-default-model
 #   config:
 #     provider: moark
