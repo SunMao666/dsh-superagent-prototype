@@ -16,6 +16,8 @@ Setup has many steps, so an agent does it with you. Ask your coding agent:
 
 It asks one short question at a time, shows the full plan once, and then installs and configures everything. [SETUP.md](SETUP.md) is what it follows.
 
+Check the running service from the checkout with `scripts/dsh-superagent status`; [006 Deployment](docs/006-deployment.md) explains its output and exit codes.
+
 ## Documentation
 
 Read the numbered documents in order; each builds only on the ones before it.
