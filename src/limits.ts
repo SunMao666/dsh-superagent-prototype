@@ -1,6 +1,7 @@
 /**
  * Validation bounds shared between host schemas and management panel forms.
  * Keep maxWorkers and evalTimeoutSeconds bounded to protect host CPU and API quotas.
+ * See docs/003-execution.md for worker queue tuning guidance.
  */
 export const LIMITS = {
   ruleName: 100,
