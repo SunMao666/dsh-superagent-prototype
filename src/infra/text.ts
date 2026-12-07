@@ -32,3 +32,11 @@ export function truncateText(text: string, maxChars: number): string {
   const points = Array.from(normalized)
   return points.length <= limit ? normalized : `${points.slice(0, limit - 1).join('')}…`
 }
+/**
+ * Converts text to a lowercase ASCII slug for URLs, branch names and anchors: trims and lowercases first, folds every
+ * run of characters outside `[a-z0-9]` (underscores, whitespace, punctuation and non-ASCII letters alike) into a single
+ * `-`, then strips leading and trailing `-`. Returns `''` when no ASCII letter or digit remains.
+ */
+export function slugify(text: string): string {
+  return text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}

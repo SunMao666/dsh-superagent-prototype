@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { truncateText } from '../src/infra/text.ts'
+import { slugify, truncateText } from '../src/infra/text.ts'
 
 /** True when the string has a high surrogate without a low surrogate after it, or a low surrogate on its own. */
 const hasLoneSurrogate = (text: string): boolean => {
@@ -90,5 +90,52 @@ describe('truncateText', () => {
     expect(truncateText('🇨🇳', 1)).toBe('…')
     expect(truncateText('❤️', 1)).toBe('…')
     expect(truncateText('❤️', 2)).toBe('❤️')
+  })
+})
+
+describe('slugify', () => {
+  it('trims, lowercases and joins words with a single hyphen', () => {
+    expect(slugify('Hello World')).toBe('hello-world')
+    expect(slugify('  Hello World  ')).toBe('hello-world')
+    expect(slugify('Release Notes For v1.2.3')).toBe('release-notes-for-v1-2-3')
+    expect(slugify('abc123')).toBe('abc123')
+  })
+
+  it('folds every run of non-ASCII-alphanumeric characters into one hyphen', () => {
+    expect(slugify('foo___bar')).toBe('foo-bar')
+    expect(slugify('foo   bar')).toBe('foo-bar')
+    expect(slugify('foo -_- bar')).toBe('foo-bar')
+    expect(slugify('C++ & Rust!')).toBe('c-rust')
+    expect(slugify('a\t\nb')).toBe('a-b')
+  })
+
+  it('strips leading and trailing hyphens left by symbols', () => {
+    expect(slugify('--Hello--')).toBe('hello')
+    expect(slugify('###Section###')).toBe('section')
+    expect(slugify('!!!')).toBe('')
+  })
+
+  it('returns an empty string for empty, blank or purely non-ASCII input', () => {
+    for (const text of ['', '   ', '\n\t\u3000', '你好', '你好，世界', 'ÄÖÜ', '---___---']) expect(slugify(text)).toBe('')
+  })
+
+  it('keeps the ASCII letters and digits next to non-ASCII text', () => {
+    expect(slugify('你好 World')).toBe('world')
+    expect(slugify('a你好b')).toBe('a-b')
+    expect(slugify('模块 v2 发布')).toBe('v2')
+    expect(slugify('Ärger im Büro')).toBe('rger-im-b-ro')
+  })
+
+  it('is idempotent', () => {
+    for (const text of ['Hello World', '你好 World', 'foo___bar', '--a--b--', '!!!', '']) {
+      const once = slugify(text)
+      expect(slugify(once)).toBe(once)
+    }
+  })
+
+  it('produces only lowercase ASCII letters, digits and single hyphens', () => {
+    for (const text of ['Hello, World!', 'foo___bar', '  你好  ', 'C++ & Rust!', 'a\t\nb']) {
+      expect(slugify(text)).toMatch(/^[a-z0-9]*(?:-[a-z0-9]+)*$/)
+    }
   })
 })
