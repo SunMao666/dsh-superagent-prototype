@@ -12,3 +12,4 @@ export const ADMISSION_OPTIONS = { listedUnaddressed: ['inferred', 'ignore'], un
 export type AdmissionRow = { [C in AdmissionCell]?: typeof ADMISSION_OPTIONS[C][number] }
 /** Default admission rules (matching pre-table behavior): unaddressed messages from listed senders are inferred candidates; unlisted senders are ignored. */
 export const ADMISSION_DEFAULTS: Readonly<Record<AdmissionCell, Admission>> = { listedUnaddressed: 'inferred', unlistedAddressed: 'ignore', unlistedUnaddressed: 'ignore' }
+// See docs/002-authorization.md for configuring unlistedAddressed per scope.
