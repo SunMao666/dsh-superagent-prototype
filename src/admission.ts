@@ -1,3 +1,4 @@
+/** Default-deny admission policy for unlisted senders protects public repositories from unauthorized task creation. */
 /**
  * Per-scope admission matrix classifying incoming messages as explicit requests, inferred candidates, or ignored.
  * A listed sender who addresses the agent always makes an explicit request (no table cell); an unaddressed message cannot be explicit.
