@@ -1,3 +1,4 @@
+/** Key-value store key builders. Each project runtime uses its own isolated state directory and orchestrator.sqlite. */
 /**
  * Typed key-value store keys and key families grouped by the single component that owns and writes each family.
  * Readers and writers refer to a record by its entry here so each key is spelled once with its value type.
