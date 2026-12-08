@@ -1,0 +1,7 @@
+version: 2
+kind: RepoPolicy
+metadata:
+  name: SunMao666/dsh-superagent-prototype
+business:
+  stale:
+    days_before_stale: 25
