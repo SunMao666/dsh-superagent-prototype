@@ -19,13 +19,22 @@ export const fill = (template: string, values: Record<string, string>): string =
 export const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 export const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
+ * Folds every run of whitespace into a single ASCII space and trims both ends, so `'a \t\r\n\u3000b'` becomes
+ * `'a b'`. Besides spaces, tabs and line breaks, this covers the other Unicode spaces `\s` matches, such as the
+ * full-width ideographic space `\u3000`, the non-breaking space `\u00a0` and the byte-order mark `\ufeff`.
+ * Returns `''` for empty or whitespace-only input. Pure and idempotent.
+ */
+export function normalizeWhitespace(text: string): string {
+  return text.replace(/\s+/g, ' ').trim()
+}
+/**
  * Collapses consecutive whitespace to one space, trims, then truncates to at most `maxChars` Unicode code points,
  * appending `…` only when text is cut. Returns `''` for a non-finite limit or a limit below `1`.
  * Counting happens by code point, so an emoji surrogate pair is never split; grapheme clusters such as ZWJ
  * sequences or flags can still lose trailing combining parts at the cut, which is the documented limitation.
  */
 export function truncateText(text: string, maxChars: number): string {
-  const normalized = text.replace(/\s+/g, ' ').trim()
+  const normalized = normalizeWhitespace(text)
   if (!Number.isFinite(maxChars)) return ''
   const limit = Math.floor(maxChars)
   if (limit <= 0) return ''
