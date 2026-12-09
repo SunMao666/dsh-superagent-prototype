@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { slugify, truncateText } from '../src/infra/text.ts'
+import { slugify, normalizeWhitespace, truncateText } from '../src/infra/text.ts'
 
 /** True when the string has a high surrogate without a low surrogate after it, or a low surrogate on its own. */
 const hasLoneSurrogate = (text: string): boolean => {
@@ -13,6 +13,63 @@ const hasLoneSurrogate = (text: string): boolean => {
   }
   return false
 }
+
+describe('normalizeWhitespace', () => {
+  it('returns an empty string for empty or whitespace-only input', () => {
+    for (const text of ['', ' ', '   ', '\t', '\n', '\r', '\r\n', '\u3000', ' \t\r\n\u3000 ']) {
+      expect(normalizeWhitespace(text)).toBe('')
+    }
+  })
+
+  it('collapses consecutive ASCII spaces into one', () => {
+    expect(normalizeWhitespace('a    b')).toBe('a b')
+    expect(normalizeWhitespace('a b')).toBe('a b')
+    expect(normalizeWhitespace('a         b')).toBe('a b')
+  })
+
+  it('folds tabs, line feeds and carriage-return line feeds into one space', () => {
+    expect(normalizeWhitespace('a\tb')).toBe('a b')
+    expect(normalizeWhitespace('a\nb')).toBe('a b')
+    expect(normalizeWhitespace('a\r\nb')).toBe('a b')
+    expect(normalizeWhitespace('a\rb')).toBe('a b')
+    expect(normalizeWhitespace('a \t \n \r\n b')).toBe('a b')
+  })
+
+  it('folds the full-width ideographic space and the other Unicode spaces that `\\s` matches', () => {
+    expect(normalizeWhitespace('你好\u3000世界')).toBe('你好 世界')
+    expect(normalizeWhitespace('a\u3000\u3000b')).toBe('a b')
+    expect(normalizeWhitespace('\u00a0a\u00a0')).toBe('a')
+    expect(normalizeWhitespace('\ufeffa')).toBe('a')
+  })
+
+  it('trims leading and trailing whitespace of every kind', () => {
+    expect(normalizeWhitespace(' \t\n abc \r\n ')).toBe('abc')
+    expect(normalizeWhitespace('\u3000你好\u3000')).toBe('你好')
+    expect(normalizeWhitespace('   x')).toBe('x')
+  })
+
+  it('leaves text without collapsible whitespace unchanged', () => {
+    expect(normalizeWhitespace('abc')).toBe('abc')
+    expect(normalizeWhitespace('a b c')).toBe('a b c')
+    expect(normalizeWhitespace('你好，世界')).toBe('你好，世界')
+    expect(normalizeWhitespace('fix: handle whitespace')).toBe('fix: handle whitespace')
+  })
+
+  it('normalizes a mixed GitHub-style title into single ASCII spaces', () => {
+    expect(normalizeWhitespace('  fix:   handle\t\r\nwhitespace \u3000 in   titles  ')).toBe('fix: handle whitespace in titles')
+  })
+
+  it('is idempotent and emits only single ASCII spaces', () => {
+    const samples = ['', '   ', 'a  b', 'a\t\tb', 'a\r\n\r\nb', '你好\u3000世界', '  x  ', 'a \t \n b', '\u00a0a\u00a0b\u00a0']
+    for (const text of samples) {
+      const once = normalizeWhitespace(text)
+      expect(normalizeWhitespace(once)).toBe(once)
+      // No whitespace other than a single ASCII space survives, and spaces never double up.
+      expect(once).not.toMatch(/[^\S ]/)
+      expect(once).not.toMatch(/ {2}/)
+    }
+  })
+})
 
 describe('truncateText', () => {
   it('normalizes empty and whitespace-only text to an empty string', () => {
